@@ -1,0 +1,57 @@
+.pet-details {
+  width: 85%;
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.pet-details h2 {
+  margin-bottom: 15px;
+  font-size: 1.8rem;
+  color: #222;
+}
+
+.pet-details img {
+  max-width: 300px;
+  height: auto;
+  margin: 15px 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.pet-details p {
+  margin: 8px 0;
+  font-size: 1rem;
+}
+
+.pet-details .status {
+  font-weight: bold;
+}
+
+.pet-details .status.Available {
+  color: green;
+}
+
+.pet-details .status.Adopted {
+  color: red;
+}
+
+.pet-details a {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 8px 14px;
+  background: #007bff;
+  color: #fff;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: background 0.3s ease;
+}
+
+.pet-details a:hover {
+  background: #0056b3;
+}

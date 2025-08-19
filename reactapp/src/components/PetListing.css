@@ -1,0 +1,67 @@
+.pet-listing {
+  width: 90%;
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.pet-listing h2 {
+  margin-bottom: 15px;
+  font-size: 1.6rem;
+  color: #222;
+}
+
+/* Filters */
+.pet-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pet-filters input,
+.pet-filters select {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 0.95rem;
+}
+
+.pet-filters input:focus,
+.pet-filters select:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+/* Pet list */
+.pet-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pet-list li {
+  background: #f7f9fc;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  transition: background 0.3s ease;
+}
+
+.pet-list li:hover {
+  background: #e2e8f0;
+}
+
+.pet-list a {
+  text-decoration: none;
+  color: #007bff;
+  font-weight: bold;
+}
+
+.pet-list a:hover {
+  text-decoration: underline;
+}
