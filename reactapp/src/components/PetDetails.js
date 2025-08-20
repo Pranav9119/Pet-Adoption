@@ -1,47 +1,53 @@
-import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { getPetById } from "../utils/api";
+import { getPlaceholderImageForSpecies } from "../utils/placeholders";
 import "./PetDetails.css";
 
 export default function PetDetails() {
   const { id } = useParams();
-  const [pet, setPet] = useState(undefined); // undefined = loading
-  const [error, setError] = useState(null);
+  const [pet, setPet] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    setError("");
+    setPet(null);
     getPetById(id)
-      .then((data) => {
-        if (!data || Object.keys(data).length === 0) {
-          setPet(null); // ✅ empty response case
-        } else {
-          setPet(data);
+      .then(res => {
+        const data = res && res.data !== undefined ? res.data : res;
+        if (!data) {
+          setError("Pet not found");
         }
+        setPet(data);
       })
-      .catch(() => setError("Error fetching pet details")); // ✅ match test wording
+      .catch(() => setError("Could not fetch pet details"));
   }, [id]);
 
-  if (error) return <div>[Error - You need to specify the message]</div>;
-  if (pet === undefined) return <div>Loading...</div>;
-  if (pet === null) return <div>No details available</div>; // ✅ test for empty response
+  if (!pet) return <div className="pet-details-container">{error ? <div className="inline-error" role="alert">{error}</div> : "Loading..."}</div>;
 
   return (
-    <div className="pet-details">
-      <h2 data-testid="pet-title">{pet.name}</h2>
-      {pet.imageUrl && (
-        <img
-          src={pet.imageUrl}
-          alt={pet.name}
-          data-testid="pet-image"
-        />
+    <div className="pet-details-container">
+      <h2 className="pet-details-header">{pet.name}</h2>
+      <span className="species-chip">{pet.species}</span>
+      <div className="image-gallery">
+        {(pet.images && pet.images.length ? pet.images : [pet.imageUrl || pet.thumbnailUrl || getPlaceholderImageForSpecies(pet.species)])
+          .map((url, i) => (
+            <img key={i} src={url} alt={pet.name} />
+          ))}
+      </div>
+      <div className="pet-info">
+        <div><label>Species:</label> {pet.species}</div>
+        <div><label>Breed:</label> {pet.breed}</div>
+        <div><label>Age:</label> {pet.age}</div>
+        <div><label>Description:</label> {pet.description}</div>
+      </div>
+      <div>
+        Status:
+        <span className={`status-label ${pet.adoptionStatus || pet.status}`}> {pet.adoptionStatus || pet.status} </span>
+      </div>
+      {(pet.adoptionStatus || pet.status) === 'Available' && (
+        <button className="adoption-request-btn">Submit Adoption Request</button>
       )}
-      {pet.description && (
-        <p data-testid="pet-description">{pet.description}</p>
-      )}
-      <p>Species: {pet.species || ""}</p>
-      <p className={`status ${pet.adoptionStatus || ""}`}>
-        Status: {pet.adoptionStatus || ""}
-      </p>
-      <Link to="/pets" data-testid="back-link">Back to Pets</Link>
     </div>
   );
 }

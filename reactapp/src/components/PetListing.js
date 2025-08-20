@@ -1,94 +1,113 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useMemo } from "react";
 import { getPets } from "../utils/api";
+import { SPECIES, AGE_RANGES } from "../utils/constants";
+import { getPlaceholderImageForSpecies } from "../utils/placeholders";
+import { Link } from "react-router-dom";
 import "./PetListing.css";
 
 export default function PetListing() {
   const [pets, setPets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [speciesFilter, setSpeciesFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
+  const [filters, setFilters] = useState({
+    species: "",
+    age: "",
+    name: "",
+    status: "",
+    page: 1
+  });
+  const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
-    getPets()
-      .then((data) => {
+    setLoading(true);
+    setError("");
+    getPets(filters)
+      .then(res => {
+        const data = Array.isArray(res) ? res : (res?.data?.pets || res?.data || []);
         setPets(data);
-        setLoading(false);
+        setTotalPages(res?.data?.totalPages || 1);
       })
       .catch(() => {
-        setError("Error fetching pets"); // ✅ match test wording
-        setLoading(false);
-      });
-  }, []);
-  if (loading) return <div>Loading...</div>; // ✅ match test wording
-  if (error) return <div>[Error - You need to specify the message]</div>;
-  if (!pets.length) return <div>No pets available</div>; // ✅ match test wording
+        setError("Failed to load pets");
+        setPets([]);
+      })
+      .finally(() => setLoading(false));
+  }, [filters]);
 
-  const filteredPets = pets.filter((p) => {
-    return (
-      (!speciesFilter || p.species === speciesFilter) &&
-      (!statusFilter || p.adoptionStatus === statusFilter) &&
-      (!search || p.name.toLowerCase().includes(search.toLowerCase()))
-    );
-  });
-
-  const speciesOptions = [...new Set(pets.map((p) => p.species))];
-  const statusOptions = [...new Set(pets.map((p) => p.adoptionStatus))];
+  const filteredPets = useMemo(() => {
+    let list = pets || [];
+    if (filters.species) {
+      list = list.filter(p => (p.species || "").toLowerCase() === filters.species.toLowerCase());
+    }
+    if (filters.name) {
+      const q = filters.name.toLowerCase();
+      list = list.filter(p => (p.name || "").toLowerCase().includes(q) || (p.breed || "").toLowerCase().includes(q));
+    }
+    if (filters.status) {
+      list = list.filter(p => (p.adoptionStatus || p.status || "").toLowerCase() === filters.status.toLowerCase());
+    }
+    return list;
+  }, [pets, filters]);
 
   return (
-    <div className="pet-listing">
-      <h2>Available Pets</h2>
-      <div className="pet-filters">
+    <div className="pet-listing-container">
+      <h2 className="pet-listing-header">Available Pets</h2>
+      {error && <div className="inline-error" role="alert">{error}</div>}
+      {loading && !pets.length && (
+        <div className="inline-info">Loading pets...</div>
+      )}
+      <form className="filter-bar" onSubmit={e => e.preventDefault()}>
         <input
-          type="text"
-          placeholder="Search by name"
-          data-testid="search-input"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or breed"
+          value={filters.name}
+          onChange={e => setFilters({ ...filters, name: e.target.value })}
         />
-        <label>
-          Species:
-          <select
-            data-testid="species-filter"
-            value={speciesFilter}
-            onChange={(e) => setSpeciesFilter(e.target.value)}
-          >
-            <option value="">All</option>
-            {speciesOptions.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Status:
-          <select
-            data-testid="status-filter"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="">All</option>
-            {statusOptions.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <ul className="pet-list">
-        {filteredPets.map((pet) => (
-          <li key={pet.id} data-testid="pet-item">
-            <Link to={`/pets/${pet.id}`} data-testid="pet-link">
-              <span data-testid="pet-name">{pet.name}</span>
-            </Link>{" "}
-            - {pet.species} ({pet.adoptionStatus})
-          </li>
+        <select data-testid="species-filter" onChange={e => setFilters({ ...filters, species: e.target.value })}>
+          <option value="">All Species</option>
+          {SPECIES.map(s => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+        <select onChange={e => setFilters({ ...filters, age: e.target.value })}>
+          <option value="">All Ages</option>
+          {AGE_RANGES.map(a => (
+            <option key={a.value} value={a.value}>{a.label}</option>
+          ))}
+        </select>
+        <select data-testid="status-filter" value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}>
+          <option value="">All Statuses</option>
+          <option value="Available">Available</option>
+          <option value="Adopted">Adopted</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </form>
+      <div className="pet-grid">
+        {filteredPets.map(pet => (
+          <div key={pet.id} className="pet-card">
+            <span className="pet-species-chip">{pet.species}</span>
+            <Link to={`/pets/${pet.id}`}>
+              <img src={pet.imageUrl || pet.thumbnailUrl || (pet.images && pet.images[0]) || getPlaceholderImageForSpecies(pet.species)} alt={pet.name} />
+              <h3>{pet.name}</h3>
+              <div className="pet-species">{pet.species}</div>
+              <span className={`status-badge ${pet.adoptionStatus || pet.status}`}>{pet.adoptionStatus || pet.status}</span>
+            </Link>
+          </div>
         ))}
-      </ul>
+        {!loading && !error && filteredPets.length === 0 && (
+          <div className="inline-info">No pets found</div>
+        )}
+      </div>
+      <div className="pagination">
+        {[...Array(totalPages).keys()].map(num => (
+          <button
+            key={num + 1}
+            className={filters.page === num + 1 ? "active" : ""}
+            onClick={() => setFilters(f => ({ ...f, page: num + 1 }))}
+          >
+            {num + 1}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

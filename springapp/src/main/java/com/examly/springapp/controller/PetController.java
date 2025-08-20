@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@CrossOrigin(origins = "http://localhost:8081")
 @RestController
 @RequestMapping("/api/pets")
-@CrossOrigin(origins="https://8081-dfcafdaebfcbabaababdcfeacbcbebdc.premiumproject.examly.io/")
 public class PetController {
 
     @Autowired
@@ -24,19 +24,18 @@ public class PetController {
         return petService.getAllPets();
     }
 
-   @GetMapping("/{id}")
-public ResponseEntity<?> getPetById(@PathVariable Long id) {
-    Optional<Pet> petOpt = petService.getPetById(id);
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getPetById(@PathVariable Long id) {
+        Optional<Pet> petOpt = petService.getPetById(id);
 
-    if (petOpt.isPresent()) {
-        return ResponseEntity.ok(petOpt.get());
-    } else {
-        Map<String, String> body = new HashMap<>();
-        body.put("message", "Pet with ID " + id + " not found");
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+        if (petOpt.isPresent()) {
+            return ResponseEntity.ok(petOpt.get());
+        } else {
+            Map<String, String> body = new HashMap<>();
+            body.put("message", "Pet with ID " + id + " not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+        }
     }
-}
-
 
     @PostMapping
     public ResponseEntity<?> createPet(@Valid @RequestBody Pet pet) {

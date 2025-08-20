@@ -9,7 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
-@CrossOrigin(origins="https://8081-dfcafdaebfcbabaababdcfeacbcbebdc.premiumproject.examly.io/")
+@CrossOrigin(origins = "http://localhost:8081")
 @RestController
 @RequestMapping("/api/adoption-requests")
 public class AdoptionRequestController {
