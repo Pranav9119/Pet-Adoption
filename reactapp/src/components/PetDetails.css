@@ -1,93 +1,167 @@
 .pet-details-container {
-  background: var(--surface);
-  padding: 32px 22px;
-  margin: 26px auto;
-  border-radius: 13px;
-  max-width: 560px;
-  box-shadow: var(--shadow);
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
 }
+
 .pet-details-header {
-  font-size: 2em;
-  margin-bottom: 14px;
-  color: var(--brand);
   text-align: center;
+  color: #333;
+  margin-bottom: 20px;
+  font-size: 2em;
 }
-.image-gallery {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: 10px 0 16px 0;
-}
-.image-gallery img {
-  border-radius: 7px;
-  width: 120px;
-  height: 120px;
-  object-fit: cover;
-  border: 1.5px solid #1b2838;
-}
+
 .species-chip {
   display: inline-block;
-  background: rgba(0, 168, 225, 0.14);
-  color: var(--brand);
-  border: 1px solid rgba(0, 168, 225, 0.35);
-  border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 0.9em;
-  margin-bottom: 8px;
+  background: #007bff;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
 }
+
+.image-gallery {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.image-gallery img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  background: #f8f9fa;
+  transition: transform 0.3s ease;
+}
+
+.image-gallery img:hover {
+  transform: scale(1.02);
+}
+
+.image-gallery img.error {
+  opacity: 0.7;
+  filter: grayscale(50%);
+}
+
 .pet-info {
-  margin-bottom: 16px;
-  font-size: 1.09em;
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 20px 0;
 }
+
+.pet-info div {
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  color: #222;
+}
+
 .pet-info label {
-  color: var(--muted);
-  font-weight: bold;
-  margin-right: 7px;
+  font-weight: 600;
+  color: #333;
+  min-width: 100px;
+  margin-right: 10px;
 }
+
 .status-label {
   display: inline-block;
-  margin-top: 7px;
-  padding: 3px 14px;
-  border-radius: 13px;
-  font-size: 1em;
-  font-weight: 500;
-  background: #eee;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 14px;
+  margin-left: 10px;
 }
+
 .status-label.Available {
-  background: rgba(129, 199, 132, 0.25);
-  color: #a5d6a7;
+  background: #d4edda;
+  color: #155724;
 }
+
 .status-label.Pending {
-  background: rgba(255, 224, 130, 0.2);
-  color: #ffe082;
+  background: #fff3cd;
+  color: #856404;
 }
+
 .status-label.Adopted {
-  background: rgba(255, 138, 128, 0.2);
-  color: #ffab91;
+  background: #f8d7da;
+  color: #721c24;
 }
+
 .adoption-request-btn {
-  background: var(--brand);
-  color: #0f171e;
+  background: #28a745;
+  color: white;
   border: none;
-  border-radius: 6px;
-  padding: 9px 24px;
-  font-size: 1.07em;
-  margin: 17px 0 0 0;
+  padding: 15px 30px;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
-  font-weight: bold;
-  transition: background 0.15s;
+  transition: all 0.3s ease;
+  margin-top: 20px;
+  width: 100%;
+  max-width: 300px;
 }
+
 .adoption-request-btn:hover {
-  background: var(--brand-dark);
+  background: #218838;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
 }
-@media (max-width: 650px) {
-  .pet-details-container {
-    padding: 14px 2vw;
-    margin: 10px 0;
+
+.adoption-request-btn:active {
+  transform: translateY(0);
+}
+
+.inline-error {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 15px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Loading state for images */
+.image-gallery img.loading {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
   }
-  .image-gallery img {
-    width: 88px;
-    height: 88px;
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .pet-details-container {
+    padding: 15px;
+  }
+  
+  .pet-details-header {
+    font-size: 1.5em;
+  }
+  
+  .pet-info {
+    padding: 15px;
+  }
+  
+  .pet-info div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .pet-info label {
+    min-width: auto;
+    margin-bottom: 5px;
   }
 }

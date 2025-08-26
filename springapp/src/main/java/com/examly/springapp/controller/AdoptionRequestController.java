@@ -1,5 +1,6 @@
 package com.examly.springapp.controller;
 
+import com.examly.springapp.dto.AdoptionRequestDTO;
 import com.examly.springapp.model.AdoptionRequest;
 import com.examly.springapp.service.AdoptionRequestService;
 import jakarta.validation.Valid;
@@ -9,7 +10,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
-@CrossOrigin(origins = "http://localhost:8081")
 @RestController
 @RequestMapping("/api/adoption-requests")
 public class AdoptionRequestController {
@@ -17,12 +17,15 @@ public class AdoptionRequestController {
     private AdoptionRequestService adoptionRequestService;
 
     @PostMapping
-    public ResponseEntity<?> createRequest(@Valid @RequestBody AdoptionRequest request) {
+    public ResponseEntity<?> createRequest(@Valid @RequestBody AdoptionRequestDTO requestDTO) {
         try {
-            AdoptionRequest saved = adoptionRequestService.createAdoptionRequest(request);
+            AdoptionRequest saved = adoptionRequestService.createAdoptionRequestFromDTO(requestDTO);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "An error occurred while processing your request"));
         }
     }
 

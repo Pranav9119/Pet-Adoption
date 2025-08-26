@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Luna Dog Image</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .image-container {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .success { border-color: #28a745; background: #d4edda; }
+        .error { border-color: #dc3545; background: #f8d7da; }
+        .info { border-color: #17a2b8; background: #d1ecf1; }
+    </style>
+</head>
+<body>
+    <h1>🐕 Luna Dog Image Test</h1>
+    
+    <div class="image-container info">
+        <h3>Testing Image Access</h3>
+        <p>This page tests if the Luna dog image is accessible from the browser.</p>
+    </div>
+
+    <div class="image-container">
+        <h3>Luna Dog Image (from /images/luna-dog.jpg)</h3>
+        <img src="/images/luna-dog.jpg" alt="Luna the Dog" 
+             onload="this.parentElement.classList.add('success')"
+             onerror="this.parentElement.classList.add('error'); this.style.display='none'; this.parentElement.innerHTML+='<p style=\"color: red;\">❌ Image failed to load!</p>'">
+        <p>If you see the image above, it's working correctly!</p>
+    </div>
+
+    <div class="image-container">
+        <h3>Fallback Image (from Unsplash)</h3>
+        <img src="https://images.unsplash.com/photo-1547407139-3c921a64105e?w=400&fit=crop&auto=format" 
+             alt="Fallback Dog Image">
+        <p>This is the fallback image that should show if Luna's image fails.</p>
+    </div>
+
+    <div class="image-container info">
+        <h3>Debug Information</h3>
+        <p><strong>Current URL:</strong> <span id="current-url"></span></p>
+        <p><strong>Expected Image Path:</strong> /images/luna-dog.jpg</p>
+        <p><strong>Full Image URL:</strong> <span id="full-url"></span></p>
+        <p><strong>File Location:</strong> reactapp/public/images/luna-dog.jpg</p>
+    </div>
+
+    <script>
+        document.getElementById('current-url').textContent = window.location.href;
+        document.getElementById('full-url').textContent = window.location.origin + '/images/luna-dog.jpg';
+        
+        // Test image loading
+        const testImage = new Image();
+        testImage.onload = function() {
+            console.log('✅ Luna image loaded successfully!');
+        };
+        testImage.onerror = function() {
+            console.error('❌ Luna image failed to load!');
+        };
+        testImage.src = '/images/luna-dog.jpg';
+    </script>
+</body>
+</html>

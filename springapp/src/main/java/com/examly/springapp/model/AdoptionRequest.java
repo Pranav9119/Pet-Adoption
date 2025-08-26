@@ -21,11 +21,13 @@ public class AdoptionRequest {
     @Size(min = 2, message = "Applicant name is too short")
     private String applicantName;
 
+    @NotBlank(message = "Email is required")
     @Email(message = "Invalid email")
     private String applicantEmail;
 
-    @NotBlank(message = "Phone is required")
-    private String applicantPhone;
+    private String applicantPhone; // Made optional
+
+    private String message; // Added message field
 
     private String status;
     private LocalDateTime submissionDate;

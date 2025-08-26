@@ -4,17 +4,21 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class AdoptionRequestDTO {
-
-    @NotNull
+    @NotNull(message = "Pet ID is required")
     private Long petId;
 
-    @NotBlank
-    private String applicantName;
+    @NotBlank(message = "Name is required")
+    @Size(min = 2, message = "Name is too short")
+    private String name;
 
-    @Email
-    private String applicantEmail;
+    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email")
+    private String email;
 
-    @NotBlank
-    private String applicantPhone;
+    private String phone;
+
+    private String message;
 }

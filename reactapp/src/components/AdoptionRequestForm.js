@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { submitAdoptionRequest } from "../utils/api";
+import "./AdoptionRequestForm.css";
 
 export default function AdoptionRequestForm({ petId, onSuccess }) {
   const [form, setForm] = useState({
@@ -17,12 +18,26 @@ export default function AdoptionRequestForm({ petId, onSuccess }) {
     e.preventDefault();
     setLoading(true);
     setError("");
-    submitAdoptionRequest({ ...form, petId })
-      .then(() => {
+    
+    const requestData = {
+      petId: petId,
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
+      message: form.message
+    };
+
+    submitAdoptionRequest(requestData)
+      .then((response) => {
+        console.log("Adoption request submitted successfully:", response.data);
         setSuccess(true);
         if (onSuccess) onSuccess();
       })
-      .catch(() => setError("Submission failed. Please try again."))
+      .catch((err) => {
+        console.error("Adoption request failed:", err);
+        const errorMessage = err.response?.data?.message || "Submission failed. Please try again.";
+        setError(errorMessage);
+      })
       .finally(() => setLoading(false));
   };
 
@@ -37,13 +52,13 @@ export default function AdoptionRequestForm({ petId, onSuccess }) {
         onChange={handleChange} disabled={loading} />
       <input required name="email" value={form.email} placeholder="Email"
         type="email" onChange={handleChange} disabled={loading} />
-      <input name="phone" value={form.phone} placeholder="Phone"
+      <input name="phone" value={form.phone} placeholder="Phone (Optional)"
         onChange={handleChange} disabled={loading} />
       <textarea name="message" value={form.message}
         placeholder="Why do you want to adopt?" onChange={handleChange}
         disabled={loading} />
       <button type="submit" disabled={loading}>
-        {loading ? "Submitting..." : "Submit"}
+        {loading ? "Submitting..." : "Submit Adoption Request"}
       </button>
       {error && <div className="error-msg">{error}</div>}
     </form>

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { getPets } from "../utils/api";
 import { SPECIES, AGE_RANGES } from "../utils/constants";
-import { getPlaceholderImageForSpecies } from "../utils/placeholders";
+import { getSpecificPetImage, handleImageError } from "../utils/imageUtils";
+import { isFavourite, toggleFavourite } from "../utils/favourites";
 import { Link } from "react-router-dom";
 import "./PetListing.css";
 
@@ -17,6 +18,7 @@ export default function PetListing() {
     page: 1
   });
   const [totalPages, setTotalPages] = useState(1);
+  const [favMap, setFavMap] = useState({});
 
   useEffect(() => {
     setLoading(true);
@@ -26,6 +28,9 @@ export default function PetListing() {
         const data = Array.isArray(res) ? res : (res?.data?.pets || res?.data || []);
         setPets(data);
         setTotalPages(res?.data?.totalPages || 1);
+        const map = {};
+        (data || []).forEach(p => { map[p.id] = isFavourite(p.id); });
+        setFavMap(map);
       })
       .catch(() => {
         setError("Failed to load pets");
@@ -48,6 +53,12 @@ export default function PetListing() {
     }
     return list;
   }, [pets, filters]);
+
+  const onToggleFav = (pet, e) => {
+    e.preventDefault();
+    const updated = toggleFavourite(pet);
+    setFavMap(prev => ({ ...prev, [pet.id]: isFavourite(pet.id) }));
+  };
 
   return (
     <div className="pet-listing-container">
@@ -84,9 +95,21 @@ export default function PetListing() {
       <div className="pet-grid">
         {filteredPets.map(pet => (
           <div key={pet.id} className="pet-card">
+            <button
+              aria-label={favMap[pet.id] ? 'Remove from favourites' : 'Add to favourites'}
+              className={`fav-btn ${favMap[pet.id] ? 'active' : ''}`}
+              onClick={(e) => onToggleFav(pet, e)}
+              title={favMap[pet.id] ? 'Remove from favourites' : 'Add to favourites'}
+            >
+              {favMap[pet.id] ? '♥' : '♡'}
+            </button>
             <span className="pet-species-chip">{pet.species}</span>
             <Link to={`/pets/${pet.id}`}>
-              <img src={pet.imageUrl || pet.thumbnailUrl || (pet.images && pet.images[0]) || getPlaceholderImageForSpecies(pet.species)} alt={pet.name} />
+              <img 
+                src={getSpecificPetImage(pet.name, pet.species) || pet.imageUrl} 
+                alt={pet.name}
+                onError={(e) => handleImageError(e, pet.species, pet.name)}
+              />
               <h3>{pet.name}</h3>
               <div className="pet-species">{pet.species}</div>
               <span className={`status-badge ${pet.adoptionStatus || pet.status}`}>{pet.adoptionStatus || pet.status}</span>
